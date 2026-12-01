@@ -1,5 +1,6 @@
 
 #!/usr/bin/env bash
+
 # Laboratory work 10
 # Group: KI-406
 # Variant: 4
@@ -10,37 +11,42 @@ source ./config.env
 
 ROOT="$SURNAME"
 
-# 9. Create directories and files
-
+# 9. Create directory structure
 mkdir -p "$ROOT/BBB"
 mkdir -p "$ROOT/CCC/GR1"
 mkdir -p "$ROOT/DDD/GR2"
 
-printf '%s\n' "$EMAIL" > "$ROOT/CCC/GR1/${NAME}.txt"
+# Create files
+printf '%s\n' "$EMAIL" > "$ROOT/CCC/GR1/${FIRSTNAME}.txt"
+printf '%s\n%s\n' "$GROUP" "$DATE" > "$ROOT/DDD/GR2/${SURNAME}.txt"
 
-printf 'Group: %s\nDate: %s\n' "$GROUP" "$(date +%d.%m.%Y)" > "$ROOT/DDD/GR2/${SURNAME}.txt"
-
-# 10. Copy files
-
-cp "$ROOT/CCC/GR1/${NAME}.txt" "$ROOT/"
+# 10. Copy files to root directory
+cp "$ROOT/CCC/GR1/${FIRSTNAME}.txt" "$ROOT/"
 cp "$ROOT/DDD/GR2/${SURNAME}.txt" "$ROOT/"
 
 echo "Directory structure:"
 find "$ROOT" | sort
 
-# 11. Email validation
+echo "Group and date:"
+cat "$ROOT/${SURNAME}.txt"
 
-if grep -Eq '^[[:alnum:]._%+-]+@[[:alnum:]-]+(\.[[:alnum:]-]+)+$' "$ROOT/${NAME}.txt"; then
+# 11. Validate email
+if grep -Eq '^[[:alnum:]._%+-]+@[[:alnum:]-]+(\.[[:alnum:]-]+)+$' "$ROOT/${FIRSTNAME}.txt"; then
     echo "Email is valid."
 else
     echo "Email is invalid."
     exit 1
 fi
 
-# 13. Apache HTTP 404 errors
+# 13. Find HTTP 404 errors
+if [ ! -f "$LOGFILE" ]; then
+    echo "Log file not found: $LOGFILE"
+    exit 1
+fi
 
-grep -E '^[^]]*\] "[^"]*" 404([[:space:]]|$)' apache.log > errors404.txt
+grep -E '^[^]]*\] "[^"]*" 404([[:space:]]|$)' "$LOGFILE" > errors404.txt || test "$?" -eq 1
 
+echo "HTTP 404 error records:"
 cat errors404.txt
 
 echo "Total 404 errors:"
